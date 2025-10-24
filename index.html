@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Главная — CAFE VERDE{% endblock %}
+
+{% block content %}
+<!-- ГЕРОЙ-БАННЕР: ДВЕ КОЛОНКИ -->
+<section class="hero-section">
+  <div class="hero-container">
+    <!-- Левая часть -->
+    <div class="hero-text">
+      <div class="logo-circle">
+        <img src="{{ url_for('static', filename='img/catlogo.png') }}" alt="Логотип">
+      </div>
+      <h1>CAFE VERDE</h1>
+      <p class="tagline-hero">Ваше уютное интернет-кафе</p>
+      <div class="founder-quote">
+        «В CAFE VERDE мы варим не только кофе — мы создаём моменты уюта»<br>
+        <span>— Алексей И., основатель</span>
+      </div>
+      <a href="{{ url_for('dishes') }}" class="hero-button">Меню</a>
+    </div>
+
+    <!-- Правая часть: меню дня -->
+<div class="hero-menu-day vintage">
+  {% if daily_dish %}
+    <div class="menu-day-circle vintage-frame">
+      <img src="{{ url_for('static', filename='img/' + (daily_dish.image or 'default.jpg')) }}" alt="{{ daily_dish.name }}">
+    </div>
+    <div class="menu-day-header">
+      <span class="menu-day-label vintage-badge">☕ Меню дня</span>
+      <h3 class="menu-day-title">{{ daily_dish.name }}</h3>
+    </div>
+    <p class="menu-day-desc">{{ daily_dish.description or 'Свежее блюдо нашего шефа' }}</p>
+    <div class="menu-day-footer">
+      <span class="menu-day-price">{{ "%.2f"|format(daily_dish.price) }} ₽</span>
+      <a href="{{ url_for('add_to_cart', dish_id=daily_dish.id) }}" class="modern-button vintage">Добавить в корзину</a>
+    </div>
+  {% else %}
+    <div class="menu-day-circle empty vintage-frame">
+      <span>🍽️</span>
+    </div>
+    <div class="menu-day-header">
+      <span class="menu-day-label vintage-badge">☕ Меню дня</span>
+    </div>
+    <p class="menu-day-empty">Сегодня не задано</p>
+  {% endif %}
+</div>
+  </div>
+</section>
+
+<!-- СЕЗОННОЕ МЕНЮ -->
+<section class="seasonal-section section">
+  <h2 class="section-title centered">🍂 Сезонное меню</h2>
+  <div class="seasonal-grid centered">
+    {% for dish in seasonal_dishes %}
+      <div class="seasonal-card hit-card">
+        <div class="seasonal-image-wrapper">
+          <img src="{{ url_for('static', filename='img/' + dish.image) }}" alt="{{ dish.name }}">
+          <div class="seasonal-leaf">🍁</div>
+        </div>
+        <h3>{{ dish.name }}</h3>
+        <p>{{ dish.description[:60] }}...</p>
+        <div class="dish-price">{{ "%.2f"|format(dish.price) }} ₽</div>
+        <a href="{{ url_for('add_to_cart', dish_id=dish.id) }}" class="order-button">В корзину</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ПАДАЮЩИЕ ЛИСТЬЯ -->
+<div id="falling-leaves"></div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('falling-leaves');
+    const leafCount = 50;
+    
+    for (let i = 0; i < leafCount; i++) {
+      const leaf = document.createElement('div');
+      leaf.className = 'falling-leaf';
+      leaf.textContent = '🍂';
+      leaf.style.left = `${10 + Math.random() * 80}%`;
+      leaf.style.animationDelay = `${Math.random() * 10}s`;
+      leaf.style.opacity = `${0.4 + Math.random() * 0.4}`;
+      leaf.style.fontSize = `${16 + Math.random() * 12}px`;
+      container.appendChild(leaf);
+    }
+  });
+</script>
+
+<!-- ХИТЫ ПРОДАЖ — ОДНА ЛИНИЯ -->
+<section class="menu-preview">
+  <h2>Хиты продаж</h2>
+  <div class="dishes-carousel">
+    {% for dish in popular_dishes %}
+    <div class="hit-card">
+      <img src="{{ url_for('static', filename='img/' + (dish.image or 'default.jpg')) }}" alt="{{ dish.name }}">
+      <h3>{{ dish.name }}</h3>
+      <div class="price">{{ "%.2f"|format(dish.price) }} ₽</div>
+      <a href="{{ url_for('add_to_cart', dish_id=dish.id) }}" class="order-button">В корзину</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- КОНТАКТЫ — ЦЕНТРИРОВАНЫ! -->
+<section class="contacts section">
+  <h2>Контакты</h2>
+  <div class="contact-info">
+    <p>📍 г. Бендеры, ул. Ленина, 2</p>
+    <p>📞 (775) 9-07-42</p>
+    <p>🕒 10:00 — 22:00 ежедневно</p>
+  </div>
+</section>
+{% endblock %}
